@@ -13,6 +13,7 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 #app{position:relative;height:100%;min-height:320px;overflow:hidden;isolation:isolate;background:#050101;-webkit-tap-highlight-color:transparent}
 #app>*{position:absolute}
 #fire{inset:0;width:100%;height:100%}
+#spare{left:50%;bottom:0;translate:-50% 0;max-width:none;object-fit:fill;-webkit-mask-image:radial-gradient(64% 92% at 50% 88%,#000 62%,transparent);mask-image:radial-gradient(64% 92% at 50% 88%,#000 62%,transparent)}
 #fx{inset:0;width:100%;height:100%}
 #tap{inset:0;width:100%;height:100%;z-index:2}
 #ttl{left:0;right:0;top:max(74px,11%);padding:0 16px;text-align:center;pointer-events:none;z-index:3;transition:opacity 1.6s;animation:dawn 3.5s ease-out .4s backwards}
@@ -29,6 +30,7 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 </head>
 <body>
 <div id="app">
+<video id="spare" muted loop playsinline preload="none" poster="backup.jpg" aria-hidden="true" tabindex="-1" hidden></video>
 <canvas id="fire"></canvas>
 <canvas id="fx"></canvas>
 <button type="button" id="tap" aria-label="Fire: add a note, or toss the open one"></button>
@@ -43,7 +45,11 @@ const $ = id => document.getElementById(id), R = Math.random, calm = matchMedia(
 /* ---------- flames ---------- */
 let power = .9, base = .9;
 const cv = $('fire'), gl = cv.getContext('webgl', { alpha: false, antialias: false });
-let live = false, bakeP, fireP, tex, fbo, ntex, dirty = false; const pane = document.createElement('canvas'), L = pane.getContext('2d'); cv.addEventListener('webglcontextlost', () => { live = false; cv.style.display = 'none'; });
+let live = false, bakeP, fireP, tex, fbo, ntex, dirty = false; const pane = document.createElement('canvas'), L = pane.getContext('2d'); 
+/* Phones can drop the graphics when you switch apps. Ask for them back, and show a recording of this same fire until then, or on devices that can't draw it */
+const spare = $('spare'), cover = () => { spare.hidden = live; cv.style.visibility = live ? '' : 'hidden'; if (live) spare.pause(); else { if (!spare.src) spare.src = 'backup.mp4'; spare.muted = true; spare.play().catch(() => {}); } };
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); live = false; cover(); });
+cv.addEventListener('webglcontextrestored', () => { start(); size(); cover(); });
 const COMMON = `precision highp float;uniform vec2 res;uniform float un;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 vec2 h2(vec2 p){return vec2(h1(p),h1(p+47.3));}
@@ -107,7 +113,8 @@ float low=tongue(p,-.03,.20,.10,.34*pw,21.)+.8*tongue(p,.14,.12,.05,.30*pw,25.)+
 c+=vec3(1.,.20,.03)*(.34*exp(-length((p-vec2(0.,.55))*vec2(1.5,1.))*3.0)+.05*exp(-length(p-vec2(0.,.5))*1.4))*fl*pw*mix(1.,.35,s.b);
 c=1.-exp(-c*1.15);c*=smoothstep(-.10,.16,p.y)*.9+.1;c+=(h1(gl_FragCoord.xy+fract(t)*91.)-.5)*.018;gl_FragColor=vec4(c,1.);}`;
 function prog(src) { const p = gl.createProgram(); for (const [k, x] of [[gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, src]]) { const o = gl.createShader(k); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, ok: gl.getProgramParameter(p, gl.LINK_STATUS), u: Object.fromEntries(['res', 'un', 't', 'pw', 'tx', 'nt'].map(k => [k, gl.getUniformLocation(p, k)])) }; }
-if (gl) { bakeP = prog(BAKE); fireP = prog(FIRE); live = bakeP.ok && fireP.ok; gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); tex = gl.createTexture(); fbo = gl.createFramebuffer(); ntex = gl.createTexture(); }
+function start() { if (gl) { bakeP = prog(BAKE); fireP = prog(FIRE); live = bakeP.ok && fireP.ok; gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); tex = gl.createTexture(); fbo = gl.createFramebuffer(); ntex = gl.createTexture(); } }
+start();
 function lay() { /* hand the painted notes to the fire */ gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ntex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pane); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); }
 function bake() { /* logs and coals don't move, so paint them once per screen size */
   const w = cv.width, h = cv.height, un = U * w / W; gl.viewport(0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -120,7 +127,7 @@ const fx = $('fx'), g = fx.getContext('2d'), NW = 270, NH = 206, S = 1.5; let W 
 const blob = document.createElement('canvas'); blob.width = blob.height = 64; { const b = blob.getContext('2d'), q = b.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#ffe7a6'); q.addColorStop(.3, '#ffb24ac0'); q.addColorStop(.62, '#ff6a1c40'); q.addColorStop(1, '#ff4a1000'); b.fillStyle = q; b.fillRect(0, 0, 64, 64); }
 function size() {
   D = Math.min(devicePixelRatio || 1, 2); W = fx.clientWidth; H = fx.clientHeight; fx.width = W * D; fx.height = H * D;
-  const q = Math.min(D, 1.5, 1500 / Math.max(W, H)); cv.width = W * q; cv.height = H * q; pane.width = cv.width; pane.height = cv.height; U = Math.min(W * 1.06, H * .66); BY = H - U * .5; if (live) bake();
+  const q = Math.min(D, 1.5, 1500 / Math.max(W, H)); cv.width = W * q; cv.height = H * q; pane.width = cv.width; pane.height = cv.height; U = Math.min(W * 1.06, H * .66); BY = H - U * .5; if (live) bake(); spare.style.width = spare.style.height = U * 720 / 475.2 + 'px';
 }
 const spark = (n, x = W / 2, y = BY - 10, sp = 120, up = 1) => { for (let i = 0; i < n && sparks.length < 280; i++) sparks.push({ x: x + (R() - .5) * sp, y: y - R() * 30, vx: (R() - .5) * 90 * up, vy: -(70 + R() * 200) * up, r: .8 + R() * 1.900, a: 0, l: 1 + R() * 2, s: R() * 9 }); };
 
@@ -202,7 +209,6 @@ function frame(now) {
   }
   if (live) { gl.uniform1f(fireP.u.t, T); gl.uniform1f(fireP.u.pw, power * (1 + (Math.sin(T * 2.3) + Math.sin(T * 3.7 + 1) * .7) * (calm ? .02 : .045))); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
-  if (!live) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const k = (T * .7 + i / 26) % 1, r = (1 - k) * 70 * power + 2; g.drawImage(blob, W / 2 + Math.sin(i * 5 + T) * 60 * (1 - k) - r, BY - k * 280 * power - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over'; }
   if (!live && dirty) g.drawImage(pane, 0, 0, W, H);
   g.globalCompositeOperation = 'source-over'; g.lineCap = 'round'; if (R() < dt * (calm ? 8 : 26) * power) spark(1);
   sparks = sparks.filter(s => (s.a += dt) < s.l);
@@ -256,7 +262,7 @@ function sound(go) {
   if (ac) { if (go) ac.resume(); out.gain.setTargetAtTime(go ? .9 : 0, ac.currentTime, go ? 5 : .12); }
 }
 $('snd').onclick = () => sound(!on());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { track.pause(); hush(); ac?.suspend(); } else if (on()) { if (recorded) track.play().catch(() => {}); ac?.resume(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { track.pause(); hush(); ac?.suspend(); } else { if (!live) cover(); if (on()) { if (recorded) track.play().catch(() => {}); ac?.resume(); } } });
 /* ---------- tap to write, tap to toss ---------- */
 const note = $('note'), say = t => $('say').textContent = t;
 function open() { sheet = makePaper(); note.style.backgroundImage = `url(${sheet.toDataURL()})`; $('app').style.height = $('app').offsetHeight + 'px'; note.value = ''; note.hidden = false; note.focus({ preventScroll: true }); say('Tap the fire to toss it in'); }
@@ -267,7 +273,7 @@ function toss() {
 }
 $('tap').onclick = () => { if (!chosen) sound(true); else if (on()) { ac?.resume(); if (recorded && track.paused) track.play().catch(() => {}); } note.hidden ? open() : toss(); };
 note.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); toss(); $('tap').focus({ preventScroll: true }); } if (e.key === 'Escape') { note.value = ''; toss(); } };
-const ro = new ResizeObserver(size); ro.observe($('app')); size(); requestAnimationFrame(frame);
+const ro = new ResizeObserver(size); ro.observe($('app')); size(); cover(); requestAnimationFrame(frame);
 }
 </script>
 </body>

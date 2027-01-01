@@ -36,6 +36,7 @@ Then open `http://localhost:8000` for the fire, or `http://localhost:8000/board/
 | `fire-start.wav` | The crackle as it builds |
 | `fire.wav` | The crackle that loops after that |
 | `burn.wav` | A note burning |
+| `backup.mp4`, `backup.jpg` | A recording of the fire, shown if a device can't draw it live |
 | `board/index.html` | The bulletin board |
 
 Made by Krishna Parekh ([@krishiosity](https://github.com/krishiosity)).
