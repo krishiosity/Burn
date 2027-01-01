@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bring into 2027</title>
-<meta name="claude:search" content="Bring into 2027 is a New Year vision board on golden cork in a distressed brown wood frame, like a cottage-style inspiration board. Write what you want to carry into the new year on a word card, a botanical print, wrinkled paper or a paper cut-out shaped like a flower, book, heart, star, suitcase or house, choose a picture or add a photo of your own, and watch the big note shrink and pin itself among the others. Tap a post to edit it or take it down. Nothing is saved, so people screenshot their board. A dream board, mood board or intention board.">
+<meta name="claude:search" content="Bring into 2027 is a New Year vision board on golden cork with a border of colorful reclaimed wood planks, like a cottage-style inspiration board. Write what you want to carry into the new year on a word card, a botanical print, wrinkled paper or a paper cut-out shaped like a flower, book, heart, star, suitcase or house, choose a picture or add a photo of your own, and watch the big note shrink and pin itself among the others. Tap a post to edit it or take it down. Nothing is saved, so people screenshot their board. A dream board, mood board or intention board.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@700&family=Gloock&family=Old+Standard+TT:wght@700&display=swap">
 <style>
@@ -12,10 +12,8 @@ body{margin:0;color-scheme:light;background:#c08d50;color:#3b2010;font:700 18px/
 button,textarea{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}:focus-visible{outline:3px solid #3b2010;outline-offset:3px}[hidden]{display:none!important}
 #board{position:relative;height:100%;min-height:320px;color:#3b2010;overflow:hidden;isolation:isolate}
 #board::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(125deg,#fff0cc30,transparent 42%,#5a310d38)}
-#frame{position:absolute;inset:0;z-index:3;pointer-events:none;--f:30px}#frame b{position:absolute;background-size:100% 100%}#frame .ft,#frame .fb{left:0;right:0;height:var(--f)}#frame .fl,#frame .fr{top:0;bottom:0;width:var(--f)}
-#frame .ft{top:0;clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,30px 100%)}#frame .fb{bottom:0;clip-path:polygon(30px 0,calc(100% - 30px) 0,100% 100%,0 100%)}#frame .fl{left:0;clip-path:polygon(0 0,100% 30px,100% calc(100% - 30px),0 100%)}#frame .fr{right:0;clip-path:polygon(0 30px,100% 0,100% 100%,0 calc(100% - 30px))}
-#frame i{position:absolute;inset:30px;box-shadow:inset 0 0 0 1px #140d06,inset 4px 6px 9px #3a1f0799,inset -2px -2px 5px #3a1f0755}
-#scroll{position:absolute;inset:30px;overflow-y:auto;overflow-x:hidden;padding:20px 9px 104px;scrollbar-width:none}
+#frame{position:absolute;inset:0;z-index:3;pointer-events:none}#frame canvas{position:absolute;inset:0;width:100%;height:100%}#frame i{position:absolute;inset:36px;box-shadow:0 0 0 1px #1c1211,inset 3px 6px 9px #3a1f07a8,inset -2px -2px 5px #3a1f0760}
+#scroll{position:absolute;inset:36px;overflow-y:auto;overflow-x:hidden;padding:20px 9px 104px;scrollbar-width:none}
 #info{position:absolute;left:4px;top:4px;width:48px;height:48px;display:grid;place-items:center;z-index:2}#info{color:#ffe9cf}#info svg{width:27px;filter:drop-shadow(0 1px 2px #000a)}
 #about{border:0;padding:34px 30px 28px;width:min(340px,calc(100vw - 32px));background:transparent 0 0/100% 100%;color:#2b1d14;font-size:18px;line-height:1.35;filter:drop-shadow(0 10px 16px #1a0804b0)}#about::backdrop{background:#120503b8}
 #about h2{margin:0 0 12px;font:700 27px/1.1 "Old Standard TT",Georgia,serif}#about p{margin:0 0 12px}#about button{width:100%;margin-top:6px}
@@ -28,8 +26,8 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 .post span{display:grid;place-items:center;min-height:52px;padding:14px 8px 11px}.k1 span{margin:15px 11px 13px;min-height:58px;padding:9px 6px}.k2{color:#fdf3df}.k2 span{min-height:104px;padding:22px 13px}.k3 span{min-height:84px;padding:18px 11px 14px}
 .post.cut span{position:absolute;display:grid;place-items:center;min-height:0;padding:0;font-size:13px;line-height:1.14}.post.pic span{position:absolute;left:50%;bottom:7px;translate:-50% 0;display:block;min-height:0;width:max-content;max-width:91%;padding:4px 7px 5px;background:#fffdf8;font-size:12.500px;box-shadow:0 1px 3px #0005}.post.pic span:empty{display:none}
 @keyframes grow{from{opacity:0;transform:scale(.4)}}
-#snd{position:absolute;right:35px;top:35px;width:44px;height:44px;border-radius:50%;z-index:8;display:grid;place-items:center;background:#4a2415;color:#ffe3c2;box-shadow:0 3px 7px #3a1c0780,inset 0 2px 0 #7d4a2c}#snd svg{width:25px}#snd[aria-pressed=false] .w,#snd[aria-pressed=true] .x{display:none}
-#copy{flex:none}#bar button{box-shadow:0 5px 12px #4a260ca0,inset 0 2px 0 #fff4,inset 0 -3px 0 #0003}#bar{position:absolute;left:30px;right:30px;bottom:30px;padding:30px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;z-index:2;pointer-events:none}#bar button{pointer-events:auto}
+#snd{position:absolute;right:40px;top:40px;width:44px;height:44px;border-radius:50%;z-index:8;display:grid;place-items:center;background:#4a2415;color:#ffe3c2;box-shadow:0 3px 7px #3a1c0780,inset 0 2px 0 #7d4a2c}#snd svg{width:25px}#snd[aria-pressed=false] .w,#snd[aria-pressed=true] .x{display:none}
+#copy{flex:none}#bar button{box-shadow:0 5px 12px #4a260ca0,inset 0 2px 0 #fff4,inset 0 -3px 0 #0003}#bar{position:absolute;left:36px;right:36px;bottom:36px;padding:30px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;z-index:2;pointer-events:none}#bar button{pointer-events:auto}
 .b{white-space:nowrap;min-height:52px;padding:0 20px;border-radius:13px;font-weight:700;background:#4a2415;color:#ffe3c2;box-shadow:inset 0 2px 0 #7d4a2c,inset 0 -3px 0 #241009}.b.hot{flex:0 1 300px;background:#ff5b35;color:#2b0a05;box-shadow:inset 0 2px 0 #ffa582,inset 0 -4px 0 #c0341a}
 #edit{position:absolute;inset:0;z-index:7;background:#120503d9;display:flex;flex-direction:column;align-items:center;gap:16px;padding:86px 16px 16px;overflow:auto}
 #post{width:268px;height:236px;flex:none;padding:74px 30px 20px;resize:none;overflow:hidden;background:transparent 0 0/100% 100%;color:#2c2a24;font:400 25px/30px Gloock,"Bodoni MT",Didot,Georgia,serif;text-align:center;filter:drop-shadow(0 8px 14px #0008);animation:grow .32s cubic-bezier(.2,.9,.3,1)}#post:focus-visible{outline:0}#post::placeholder{color:#7a7468;opacity:1}#post.k1{padding:62px 46px 48px}#post.k2{color:#fdf3df;padding:74px 42px 30px}#post.pic{width:236px;height:295px;padding:226px 26px 20px;font-size:18px;line-height:22px}#post.cut{width:272px;height:272px;font-size:23px;line-height:27px}#post.cut::placeholder{color:inherit;opacity:.72}#tints .c{background-color:#3a2013;background-size:88%;background-repeat:no-repeat;background-position:center}#post.k2::placeholder{color:#d9cfb8}
@@ -41,7 +39,7 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 </head>
 <body>
 <section id="board" aria-label="Bring into 2027">
-<div id="frame"><i></i><b class="fl"></b><b class="fr"></b><b class="ft"></b><b class="fb"></b></div>
+<div id="frame"><i></i><canvas id="wood"></canvas></div>
 <div id="scroll"><button type="button" id="info" aria-label="About your posts and privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v6"/><path d="M12 7.200v.1" stroke-width="2.800"/></svg></button><div id="banner"><i class="pin"></i><h1>Bring into 2027</h1><p id="tell" role="status">Take a screenshot to keep your board. Nothing here is saved.</p></div><div id="posts"></div></div>
 <div id="bar"><button type="button" class="b hot" id="new">Pin a post</button><button type="button" class="b" id="copy" hidden>Copy list</button></div>
 <button type="button" id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
@@ -130,15 +128,22 @@ let posts = [], cur = null, tint = 0, used = 0, photo = null;
   for (let i = 0; i < 40000; i++) { const x = R() * z, y = R() * z, q = .5 + R() * 1.500, v = R(); k.fillStyle = v < .30 ? `rgba(122,74,30,${.10 + R() * .34})` : v < .8 ? `rgba(232,190,128,${.12 + R() * .34})` : `rgba(168,112,56,${.2 + R() * .4})`; k.fillRect(x, y, q, q * (.5 + R() * .7)); }
   $('board').style.background = `#c69456 url(${c.toDataURL()}) 0 0/270px`;
 }
-/* Brown stained wood, rubbed back to gold along its edges */
-for (const c of ['ft', 'fb', 'fl', 'fr']) {
-  const [e, k] = canvas(700, 30, 2); k.fillStyle = '#593a25'; k.fillRect(0, 0, 700, 30);
-  for (let i = 0; i < 170; i++) { const y = R() * 30, x = R() * 700 - 60; k.strokeStyle = R() < .6 ? '#2c180c80' : '#8a603f70'; k.lineWidth = .4 + R(); k.beginPath(); k.moveTo(x, y); k.lineTo(x + 40 + R() * 200, y + (R() - .5) * 1.500); k.stroke(); }
-  const rub = (y, sp, n, al) => { for (let i = 0; i < n; i++) { const x = R() * 700, busy = .5 + .5 * Math.sin(x * .021 + y) * Math.sin(x * .057 + 2); if (R() > busy) continue; k.fillStyle = ['#c79a62', '#a87845', '#e0bd8a'][i % 3] + al; k.fillRect(x, y + (R() - .5) * sp, .6 + R() * R() * 12, .35 + R() * 1.100); } };
-  const bands = [[0, 10, '#ffffff2a', '#0000'], [10, 12, '#0009', '#0009'], [12, 25, '#ffffff24', '#00000055'], [25, 30, '#0007', '#ffffff18']]; bands.forEach(([a, b, p, q]) => { const g = k.createLinearGradient(0, a, 0, b); g.addColorStop(0, p); g.addColorStop(1, q); k.fillStyle = g; k.fillRect(0, a, 700, b - a); });
-  rub(11.500, 1.500, 420, 'd0'); rub(25.500, 1.200, 320, 'c0'); rub(29.300, .8, 560, 'e0'); rub(.8, 1.600, 200, 'a0'); rub(18, 12, 620, '78');
-  let out = e; if (c !== 'ft') { const side = c !== 'fb', [v, m] = canvas(side ? 30 : 700, side ? 700 : 30, 2); if (c === 'fb') { m.translate(700, 30); m.rotate(Math.PI); } else if (c === 'fl') { m.translate(0, 700); m.rotate(-Math.PI / 2); } else { m.translate(30, 0); m.rotate(Math.PI / 2); } m.drawImage(e, 0, 0, 700, 30); out = v; }
-  document.querySelector('#frame .' + c).style.backgroundImage = `url(${out.toDataURL()})`;
+/* Reclaimed planks: four rows on every side, in whatever paint each board was wearing. Seeded, so a resize keeps the same boards */
+const WOOD = ['#5b4842', '#4c3c3d', '#6a544a', '#5e4649', '#4a8078', '#98604a', '#54423f', '#8c8582', '#aaa25c', '#a36b52', '#4f3e40', '#b8b48e', '#6b5550', '#7c5040', '#5c8f88'];
+function planks() {
+  const W = $('board').clientWidth, H = $('board').clientHeight, e = $('wood'), z = Math.min(devicePixelRatio || 1, 2) * 1.25, F = 36, q = F / 4; if (e.dataset.s === W + 'x' + H) return; e.dataset.s = W + 'x' + H; e.width = W * z; e.height = H * z; const k = e.getContext('2d'); k.scale(z, z); k.fillStyle = '#191112'; k.fillRect(0, 0, W, H); k.clearRect(F, F, W - F * 2, H - F * 2);
+  let seed = 2027, last = -1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const board = (x, y, l, t) => { /* one plank, grain along its length */
+    let c; do c = rnd() * WOOD.length | 0; while (c === last); last = c; k.save(); k.beginPath(); k.rect(x, y, l, t); k.clip(); k.fillStyle = WOOD[c]; k.fillRect(x, y, l, t); const pale = c === 8 || c === 11 || c === 7;
+    for (let i = 0; i < l * .55; i++) { const gx = x + rnd() * l - 12, gy = y + rnd() * t, w = 6 + rnd() * 34; k.strokeStyle = rnd() < .56 ? `rgba(28,16,14,${.10 + rnd() * .32})` : `rgba(255,238,214,${.06 + rnd() * (pale ? .3 : .2)})`; k.lineWidth = .25 + rnd() * .55; k.beginPath(); k.moveTo(gx, gy); k.quadraticCurveTo(gx + w / 2, gy + (rnd() - .5) * 1.400, gx + w, gy + (rnd() - .5) * .8); k.stroke(); }
+    for (let i = 0; i < l * .16; i++) { k.fillStyle = `rgba(24,13,12,${.25 + rnd() * .4})`; k.fillRect(x + rnd() * l, y + rnd() * t, .6 + rnd() * 3, .3 + rnd() * .5); }
+    if (l > 38 && rnd() < .62) { const nx = x + 10 + rnd() * (l - 20), ny = y + t * (.3 + rnd() * .4); for (let i = 4; i > 0; i--) { k.strokeStyle = `rgba(24,12,11,${.2 + (4 - i) * .13})`; k.lineWidth = .5; k.beginPath(); k.ellipse(nx, ny, i * 1.700, i * .7, 0, 0, 7); k.stroke(); } }
+    const g = k.createLinearGradient(0, y, 0, y + t); g.addColorStop(0, '#ffffff26'); g.addColorStop(.25, '#fff0'); g.addColorStop(.75, '#0000'); g.addColorStop(1, '#00000052'); k.fillStyle = g; k.fillRect(x, y, l, t); k.restore();
+  };
+  const run = (len, rows) => { for (let i = 0; i < rows; i++) { let x = -rnd() * 70; while (x < len) { const l = 55 + rnd() * 120; board(x + .45, i * q + .4, l - .9, q - .8); x += l; } } };
+  k.save(); k.beginPath(); k.rect(0, 0, W, F); k.clip(); run(W, 4); k.restore();
+  k.save(); k.translate(0, H - F); k.beginPath(); k.rect(0, 0, W, F); k.clip(); run(W, 4); k.restore();
+  for (const x of [0, W - F]) { k.save(); k.beginPath(); k.rect(x, F, F, H - F * 2); k.clip(); k.translate(x + F, F); k.rotate(Math.PI / 2); run(H - F * 2, 4); k.restore(); }
 }
 /* Collage: each card goes to the shortest column, a little off the grid */
 function hang() {
@@ -192,7 +197,7 @@ $('scroll').onclick = e => { if (!e.target.closest('.post,#banner,#info')) write
 $('copy').onclick = () => { const say2 = t => $('tell').textContent = t; try { navigator.clipboard.writeText('Bringing into 2027\n' + posts.map(p => '- ' + (p.text || 'A photo').replace(/\s+/g, ' ')).join('\n')).then(() => say2('Copied. Paste it somewhere you’ll see it.'), () => say2('Copying didn’t work here. Take a screenshot instead.')); } catch { say2('Copying didn’t work here. Take a screenshot instead.'); } $('scroll').scrollTo(0, 0); };
 $('info').onclick = () => { const a = $('about'); a.style.backgroundImage ||= `url(${makePaper(320, 410).toDataURL()})`; a.showModal(); };
 $('ok').onclick = () => $('about').close(); $('about').onclick = e => { if (e.target === $('about')) { const b = $('about').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('about').close(); } };
-const lo = new ResizeObserver(fit); lo.observe($('board'));
+const lo = new ResizeObserver(() => { planks(); fit(); }); lo.observe($('board'));
 }
 </script>
 </body>
