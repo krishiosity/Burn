@@ -13,7 +13,10 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 #board{position:relative;height:100%;min-height:320px;color:#3b2010;overflow:hidden;isolation:isolate}
 #board::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#fff3d638,transparent 45%,#5a2f0f40)}
 #frame{position:absolute;inset:0;z-index:3;pointer-events:none;border:17px solid;border-color:#ecca97 #d9b07a #cfa36b #e3bd88;box-shadow:inset 0 0 0 1.500px #a87842,inset 3px 9px 11px #4a260c70,inset -2px 0 7px #4a260c45}#frame::before{content:"";position:absolute;inset:-17px;border:1px solid #b98a55;box-shadow:inset 0 2px 0 #fff2d8}
-#scroll{position:absolute;inset:17px;overflow-y:auto;overflow-x:hidden;padding:26px 12px 112px;scrollbar-width:none}
+#scroll{position:absolute;inset:17px;overflow-y:auto;overflow-x:hidden;padding:56px 12px 112px;scrollbar-width:none}
+#info{position:absolute;left:4px;top:4px;width:48px;height:48px;display:grid;place-items:center;z-index:2}#info svg{width:27px;filter:drop-shadow(0 1px 0 #f3d3a2)}
+#about{border:0;padding:34px 30px 28px;width:min(340px,calc(100vw - 32px));background:transparent 0 0/100% 100%;color:#2b1d14;font-size:18px;line-height:1.35;filter:drop-shadow(0 10px 16px #1a0804b0)}#about::backdrop{background:#120503b8}
+#about h2{margin:0 0 12px;font:700 27px/1.1 "Old Standard TT",Georgia,serif}#about p{margin:0 0 12px}#about button{width:100%;margin-top:6px}
 #line{position:absolute;left:-12px;top:0;width:calc(100% + 24px);height:90px;overflow:visible;pointer-events:none}
 #banner{position:relative;width:min(300px,100%);margin:0 auto 16px;text-align:center;color:#3a160c;rotate:-1.5deg;filter:drop-shadow(0 4px 4px #4a260c80)}#banner canvas,.post canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 #banner h1{margin:0;padding:22px 12px 3px;font:700 32px/1 "Old Standard TT",Georgia,serif;color:#3a160c;text-shadow:0 1px 0 #fff4d0}#banner p{margin:0;padding:0 16px 17px;font-size:15px;line-height:1.25}
@@ -37,10 +40,11 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 <body>
 <section id="board" aria-label="Bring into 2027">
 <div id="frame"></div>
-<div id="scroll"><div id="banner"><i class="pin"></i><h1>Bring into 2027</h1><p id="tell" role="status">Take a screenshot to keep your board. Nothing here is saved.</p></div><div id="posts"><svg id="line" aria-hidden="true"></svg></div></div>
+<div id="scroll"><button type="button" id="info" aria-label="About your posts and privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v6"/><path d="M12 7.200v.1" stroke-width="2.800"/></svg></button><div id="banner"><i class="pin"></i><h1>Bring into 2027</h1><p id="tell" role="status">Take a screenshot to keep your board. Nothing here is saved.</p></div><div id="posts"><svg id="line" aria-hidden="true"></svg></div></div>
 <div id="bar"><button type="button" class="b hot" id="new">Pin a post</button><button type="button" class="b" id="copy" hidden>Copy list</button></div>
 <div id="edit" hidden><textarea id="post" maxlength="80" aria-label="Your post" placeholder="What are you bringing with you?" enterkeyhint="done" autocomplete="off"></textarea><div id="tints" role="group" aria-label="Card style"></div><div class="row"><button type="button" class="b hot" id="stick">Pin it</button><button type="button" class="b" id="down">Cancel</button></div></div>
 </section>
+<dialog id="about" aria-labelledby="ah"><h2 id="ah">Nothing is saved</h2><p>Your posts stay on your screen. They aren’t stored or sent to anyone, including whoever shared this page.</p><p>Closing or refreshing the page clears your board, so take a screenshot to keep it. <b>Copy list</b> gives you the words to paste somewhere else.</p><p>There’s no account or sign-up.</p><button type="button" class="b hot" id="ok">Got it</button></dialog>
 <script>
 {
 const $ = id => document.getElementById(id), R = Math.random, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -117,8 +121,10 @@ $('stick').onclick = stick; $('new').onclick = () => write();
 $('down').onclick = () => { if (cur) { cur.el.remove(); posts = posts.filter(p => p !== cur); hang(); } shut(); };
 $('tints').onclick = e => { const b = e.target.closest('button'); if (b) { tint = +b.dataset.t; paint(); $('post').focus({ preventScroll: true }); } };
 $('post').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); stick(); } if (e.key === 'Escape') shut(); };
-$('scroll').onclick = e => { if (!e.target.closest('.post,#banner')) write(); };
+$('scroll').onclick = e => { if (!e.target.closest('.post,#banner,#info')) write(); };
 $('copy').onclick = () => { const say2 = t => $('tell').textContent = t; try { navigator.clipboard.writeText('Bringing into 2027\n' + posts.map(p => '- ' + p.text.replace(/\s+/g, ' ')).join('\n')).then(() => say2('Copied. Paste it somewhere you’ll see it.'), () => say2('Copying didn’t work here. Take a screenshot instead.')); } catch { say2('Copying didn’t work here. Take a screenshot instead.'); } $('scroll').scrollTo(0, 0); };
+$('info').onclick = () => { const a = $('about'); a.style.backgroundImage ||= `url(${makePaper(320, 370).toDataURL()})`; a.showModal(); };
+$('ok').onclick = () => $('about').close(); $('about').onclick = e => { if (e.target === $('about')) { const b = $('about').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('about').close(); } };
 const lo = new ResizeObserver(hang); lo.observe($('board'));
 }
 </script>
