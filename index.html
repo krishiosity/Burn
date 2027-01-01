@@ -16,6 +16,9 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 #spare{left:50%;bottom:0;translate:-50% 0;max-width:none;object-fit:fill;-webkit-mask-image:radial-gradient(64% 92% at 50% 88%,#000 62%,transparent);mask-image:radial-gradient(64% 92% at 50% 88%,#000 62%,transparent)}
 #fx{inset:0;width:100%;height:100%}
 #tap{inset:0;width:100%;height:100%;z-index:2}
+#info{left:10px;top:10px;width:48px;height:48px;display:grid;place-items:center;z-index:5}#info svg{width:26px;filter:drop-shadow(0 1px 2px #000)}
+#about{border:0;padding:34px 30px 28px;width:min(340px,calc(100vw - 32px));background:transparent 0 0/100% 100%;color:#2b1d14;font-size:18px;line-height:1.35;filter:drop-shadow(0 10px 18px #000c)}#about::backdrop{background:#0a0201b8}
+#about h2{margin:0 0 12px;font:700 27px/1.1 "Old Standard TT",Georgia,serif}#about p{margin:0 0 12px}#about button{width:100%;min-height:50px;margin-top:6px;border-radius:12px;background:#ff5b35;color:#2b0a05;box-shadow:inset 0 2px 0 #ffa582,inset 0 -4px 0 #c0341a}#about button:focus-visible{outline-color:#2b1d14;outline-offset:3px}
 #ttl{left:0;right:0;top:max(74px,11%);padding:0 16px;text-align:center;pointer-events:none;z-index:3;transition:opacity 1.6s;animation:dawn 3.5s ease-out .4s backwards}
 #ttl h1{margin:0;font:700 clamp(42px,12.5vw,66px)/1 "Old Standard TT",Georgia,serif;color:#ffe6bf;text-shadow:0 0 22px #ff7a2a80,0 0 60px #ff5a1459,0 2px 4px #000}#ttl p{margin:12px 0 0;font-size:20px;text-shadow:0 1px 3px #000,0 0 12px #000}
 .busy #ttl{opacity:0;transition-duration:.35s}@keyframes dawn{from{opacity:0}}
@@ -37,8 +40,10 @@ button,textarea{font:inherit;color:inherit;border:0;background:none}button{curso
 <textarea id="note" maxlength="120" aria-label="Your note" placeholder="I’m leaving behind…" enterkeyhint="done" autocomplete="off" hidden></textarea>
 <div id="ttl"><h1>Goodbye 2026</h1><p>What are you leaving behind?</p></div>
 <p id="say" role="status">Tap the fire to add a note</p>
+<button type="button" id="info" aria-label="About your notes and privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v6"/><path d="M12 7.200v.1" stroke-width="2.800"/></svg></button>
 <button type="button" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound off</span></button>
 </div>
+<dialog id="about" aria-labelledby="ah"><h2 id="ah">Nothing is saved</h2><p>What you write stays on your screen. It isn’t stored or sent to anyone, including whoever shared this page.</p><p>Once a note burns, it’s gone for good. Closing or refreshing the page clears everything.</p><p>There’s no account or sign-up.</p><button type="button" id="ok">Got it</button></dialog>
 <script>
 {
 const $ = id => document.getElementById(id), R = Math.random, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -273,6 +278,8 @@ function toss() {
 }
 $('tap').onclick = () => { if (!chosen) sound(true); else if (on()) { ac?.resume(); if (recorded && track.paused) track.play().catch(() => {}); } note.hidden ? open() : toss(); };
 note.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); toss(); $('tap').focus({ preventScroll: true }); } if (e.key === 'Escape') { note.value = ''; toss(); } };
+$('info').onclick = () => { const a = $('about'); a.style.backgroundImage ||= `url(${makePaper(320, 340).toDataURL()})`; a.showModal(); };
+$('ok').onclick = () => $('about').close(); $('about').onclick = e => { if (e.target === $('about')) { const b = $('about').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('about').close(); } };
 const ro = new ResizeObserver(size); ro.observe($('app')); size(); cover(); requestAnimationFrame(frame);
 }
 </script>
