@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bring into 2027</title>
-<meta name="claude:search" content="Bring into 2027 is a New Year vision board on golden cork in a distressed black frame, like a cottage-style inspiration board. Write what you want to carry into the new year on a word card, a botanical print or wrinkled paper, choose a picture or add a photo of your own, and watch the big note shrink and pin itself among the others. Tap a post to edit it or take it down. Nothing is saved, so people screenshot their board. A dream board, mood board or intention board.">
+<meta name="claude:search" content="Bring into 2027 is a New Year vision board on golden cork in a distressed brown wood frame, like a cottage-style inspiration board. Write what you want to carry into the new year on a word card, a botanical print or wrinkled paper, choose a picture or add a photo of your own, and watch the big note shrink and pin itself among the others. Tap a post to edit it or take it down. Nothing is saved, so people screenshot their board. A dream board, mood board or intention board.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@700&family=Gloock&family=Old+Standard+TT:wght@700&display=swap">
 <style>
@@ -116,11 +116,11 @@ let posts = [], cur = null, tint = 0, used = 0, photo = null;
   for (let i = 0; i < 40000; i++) { const x = R() * z, y = R() * z, q = .5 + R() * 1.500, v = R(); k.fillStyle = v < .30 ? `rgba(122,74,30,${.10 + R() * .34})` : v < .8 ? `rgba(232,190,128,${.12 + R() * .34})` : `rgba(168,112,56,${.2 + R() * .4})`; k.fillRect(x, y, q, q * (.5 + R() * .7)); }
   $('board').style.background = `#c69456 url(${c.toDataURL()}) 0 0/270px`;
 }
-/* Black painted wood, rubbed back to gold along its edges */
+/* Brown stained wood, rubbed back to gold along its edges */
 for (const c of ['ft', 'fb', 'fl', 'fr']) {
-  const [e, k] = canvas(700, 30, 2); k.fillStyle = '#1b2224'; k.fillRect(0, 0, 700, 30);
-  for (let i = 0; i < 170; i++) { const y = R() * 30, x = R() * 700 - 60; k.strokeStyle = R() < .6 ? '#0a0e0f80' : '#3c484a70'; k.lineWidth = .4 + R(); k.beginPath(); k.moveTo(x, y); k.lineTo(x + 40 + R() * 200, y + (R() - .5) * 1.500); k.stroke(); }
-  const rub = (y, sp, n, al) => { for (let i = 0; i < n; i++) { const x = R() * 700, busy = .5 + .5 * Math.sin(x * .021 + y) * Math.sin(x * .057 + 2); if (R() > busy) continue; k.fillStyle = ['#c9a768', '#a98549', '#e2c58c'][i % 3] + al; k.fillRect(x, y + (R() - .5) * sp, .6 + R() * R() * 12, .35 + R() * 1.100); } };
+  const [e, k] = canvas(700, 30, 2); k.fillStyle = '#593a25'; k.fillRect(0, 0, 700, 30);
+  for (let i = 0; i < 170; i++) { const y = R() * 30, x = R() * 700 - 60; k.strokeStyle = R() < .6 ? '#2c180c80' : '#8a603f70'; k.lineWidth = .4 + R(); k.beginPath(); k.moveTo(x, y); k.lineTo(x + 40 + R() * 200, y + (R() - .5) * 1.500); k.stroke(); }
+  const rub = (y, sp, n, al) => { for (let i = 0; i < n; i++) { const x = R() * 700, busy = .5 + .5 * Math.sin(x * .021 + y) * Math.sin(x * .057 + 2); if (R() > busy) continue; k.fillStyle = ['#c79a62', '#a87845', '#e0bd8a'][i % 3] + al; k.fillRect(x, y + (R() - .5) * sp, .6 + R() * R() * 12, .35 + R() * 1.100); } };
   const bands = [[0, 10, '#ffffff2a', '#0000'], [10, 12, '#0009', '#0009'], [12, 25, '#ffffff24', '#00000055'], [25, 30, '#0007', '#ffffff18']]; bands.forEach(([a, b, p, q]) => { const g = k.createLinearGradient(0, a, 0, b); g.addColorStop(0, p); g.addColorStop(1, q); k.fillStyle = g; k.fillRect(0, a, 700, b - a); });
   rub(11.500, 1.500, 420, 'd0'); rub(25.500, 1.200, 320, 'c0'); rub(29.300, .8, 560, 'e0'); rub(.8, 1.600, 200, 'a0'); rub(18, 12, 620, '78');
   let out = e; if (c !== 'ft') { const side = c !== 'fb', [v, m] = canvas(side ? 30 : 700, side ? 700 : 30, 2); if (c === 'fb') { m.translate(700, 30); m.rotate(Math.PI); } else if (c === 'fl') { m.translate(0, 700); m.rotate(-Math.PI / 2); } else { m.translate(30, 0); m.rotate(Math.PI / 2); } m.drawImage(e, 0, 0, 700, 30); out = v; }
