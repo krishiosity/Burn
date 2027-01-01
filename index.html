@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goodbye 2026</title>
+<meta name="claude:search" content="Goodbye 2026 is a full-screen, realistic campfire at night: dark crossed logs over a bed of glowing red and yellow coals, with soft orange flames, spark trails and crackling sound that can be muted. Tap the fire to open a paper note, write what you are letting go of, then tap again to toss it in and watch the paper char and burn away. A burning ritual, letting-go ceremony or burn bowl.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@700&family=Old+Standard+TT:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#050101;color:#ffd9b8;font:700 19px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+button,textarea{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}:focus-visible{outline:3px solid #ffd9c8;outline-offset:-4px}[hidden]{display:none!important}
+#app{position:relative;height:100%;min-height:320px;overflow:hidden;isolation:isolate;background:#050101;-webkit-tap-highlight-color:transparent}
+#app>*{position:absolute}
+#fire{inset:0;width:100%;height:100%}
+#fx{inset:0;width:100%;height:100%}
+#tap{inset:0;width:100%;height:100%;z-index:2}
+#ttl{left:0;right:0;top:max(74px,11%);padding:0 16px;text-align:center;pointer-events:none;z-index:3;transition:opacity 1.6s;animation:dawn 3.5s ease-out .4s backwards}
+#ttl h1{margin:0;font:700 clamp(42px,12.5vw,66px)/1 "Old Standard TT",Georgia,serif;color:#ffe6bf;text-shadow:0 0 22px #ff7a2a80,0 0 60px #ff5a1459,0 2px 4px #000}#ttl p{margin:12px 0 0;font-size:20px;text-shadow:0 1px 3px #000,0 0 12px #000}
+.busy #ttl{opacity:0;transition-duration:.35s}@keyframes dawn{from{opacity:0}}
+#say{left:0;right:0;bottom:3.2%;margin:0;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 14px #000;z-index:3}
+#snd{right:10px;top:10px;height:48px;padding:0 12px;display:flex;align-items:center;gap:7px;font-size:16px;text-shadow:0 1px 3px #000;z-index:5}#snd svg{width:26px}
+#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=true] .x{display:none}
+#note{left:50%;translate:-50% 0;top:max(9%,64px);width:270px;height:206px;padding:18px;z-index:4;resize:none;overflow:hidden;background:transparent 0 0/100% 100%;color:#2b1d14;font:700 22px/28px "Old Standard TT",Georgia,serif;text-shadow:0 0 1px #2b1d1499;filter:drop-shadow(0 8px 14px #000c);rotate:-1.5deg;animation:in .28s ease-out}
+#note::placeholder{color:#705633;opacity:1}#note:focus-visible{outline:0}
+@keyframes in{from{opacity:0;transform:translateY(60px) scale(.7)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="fire"></canvas>
+<canvas id="fx"></canvas>
+<button type="button" id="tap" aria-label="Fire: add a note, or toss the open one"></button>
+<textarea id="note" maxlength="120" aria-label="Your note" placeholder="I’m leaving behind…" enterkeyhint="done" autocomplete="off" hidden></textarea>
+<div id="ttl"><h1>Goodbye 2026</h1><p>What are you leaving behind?</p></div>
+<p id="say" role="status">Tap the fire to add a note</p>
+<button type="button" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound off</span></button>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id), R = Math.random, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- flames ---------- */
+let power = .9, base = .9;
+const cv = $('fire'), gl = cv.getContext('webgl', { alpha: false, antialias: false });
+let live = false, bakeP, fireP, tex, fbo, ntex, dirty = false; const pane = document.createElement('canvas'), L = pane.getContext('2d'); cv.addEventListener('webglcontextlost', () => { live = false; cv.style.display = 'none'; });
+const COMMON = `precision highp float;uniform vec2 res;uniform float un;
+float h1(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+vec2 h2(vec2 p){return vec2(h1(p),h1(p+47.3));}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return n(p)*.53+n(p*2.07+7.)*.28+n(p*4.3+3.)*.19;}
+vec2 P(){return vec2(gl_FragCoord.x-res.x*.5,gl_FragCoord.y)/un;}
+`;
+/* Drawn once: r heat of coals, g firelight caught on wood and stone, b front logs, a logs behind the flames */
+const BAKE = COMMON + `
+vec3 cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(float(x),float(y)),q=o+h2(i+o)*.9-f;float d=length(q);if(d<a){b=a;a=d;id=h1(i+o+9.);}else if(d<b)b=d;}return vec3(a,b-a,id);}
+float heat(vec2 p){return 1.12*exp(-pow(p.x/.30,2.)-pow((p.y-.43)/.19,2.))+.72*exp(-pow(p.x/.46,2.)-pow((p.y-.20)/.27,2.))+.34*exp(-pow(p.x/.80,2.)-pow((p.y-.2)/.32,2.));}
+float coals(vec2 p){vec2 w=p+(vec2(n(p*14.),n(p*14.+5.))-.5)*.05;vec3 a=cell(w*vec2(10.,13.)+vec2(61.3,37.7)),b=cell(w*vec2(25.,31.)+vec2(93.1,71.9));
+float gap=smoothstep(.34,.02,a.y),g2=smoothstep(.3,.0,b.y),ash=fb(p*42.);
+float k=heat(p);return k*(.40+.36*a.z+.20*gap+.14*g2)*(.50+.85*ash)*(.72+.5*b.z)*(.72+.5*n(p*6.+2.));}
+vec4 S;
+void wood(vec2 p,vec2 a,vec2 b,float ra,float rb,float seed,float back,float cut){
+vec2 d=b-a;float L=length(d),h=clamp(dot(p-a,d)/(L*L),0.,1.);vec2 ax=d/L,pr=vec2(-ax.y,ax.x);float al=dot(p-a,ax),s=dot(p-a,pr);
+float R=mix(ra,rb,h)*(1.+(fb(vec2(al*9.+seed,seed))-.5)*.5)+(fb(vec2(al*55.,s*40.)+seed)-.5)*.016;
+float over=max(max(-al,al-L),0.)+ (n(vec2(s*60.,seed))-.5)*.012;float sd=max(abs(s)-R,over-R*.18);
+float m=smoothstep(.003,-.003,sd);S.r*=mix(smoothstep(-.005,.035,sd),1.,.25);
+if(m<=0.)return;float u=clamp(s/R,-1.,1.);vec2 C=vec2(.0,.42),l=C-p;float D=length(l);l/=D+.001;
+float bark=fb(vec2(al*16.+seed*3.,u*3.5+seed)),fine=fb(vec2(al*70.,u*11.)+seed),groove=smoothstep(.34,.6,fb(vec2(al*9.+seed,u*9.)));
+float rim=pow(max(dot(pr*u,l),0.),2.2)*1.25+.16*(1.-u*u)+.1;
+float lit=rim*exp(-D*2.5)*(.12+1.25*bark*fine*1.7)*(.35+.65*groove);
+float crack=smoothstep(.045,.0,abs(fb(vec2(al*11.,u*2.6)+seed*2.)-.5))*smoothstep(.34,.05,D)*n(vec2(al*30.,u*5.));
+if(cut>0.){vec2 c=b,e=vec2(dot(p-c,ax)/(rb*.72),dot(p-c,pr)/rb);float q=length(e)+(n(p*60.)-.5)*.06;if(q<1.02){float ring=.5+.5*sin(q*34.+n(p*40.)*3.);lit=.05+.07*ring*fine+smoothstep(.82,1.,q)*.22*(.4+fine);crack=0.;m=max(m,1.);}}
+S.r=mix(S.r,crack*.62,m);S.g=mix(S.g,lit,m);if(back>0.)S.a=max(S.a,m);else{S.b=max(S.b,m);}}
+void stone(vec2 p,vec2 c,vec2 r,float seed){vec2 q=(p-c)/r;float d=length(q)+(fb(p*9.+seed)-.5)*.35;float m=smoothstep(1.,.96,d);if(m<=0.)return;vec2 l=normalize(vec2(0.,.45)-p);float k=max(dot(q,l),0.);S.g=mix(S.g,(.03+.26*k*k)*(.3+1.4*fb(p*24.+seed))*(.5+fb(p*70.)),m);S.r*=1.-m;}
+void main(){vec2 p=P();S=vec4(0);S.r=coals(p)*smoothstep(.80,.55,p.y+.12*fb(p*9.));
+S.g=.05*fb(p*20.)*exp(-length(p-vec2(0,.3))*1.6);
+stone(p,vec2(-.50,.68),vec2(.15,.11),1.);stone(p,vec2(-.80,.62),vec2(.19,.14),4.);stone(p,vec2(.47,.66),vec2(.13,.09),7.);stone(p,vec2(.78,.60),vec2(.2,.13),11.);
+wood(p,vec2(.72,.50),vec2(.20,.57),.05,.045,2.,1.,0.);
+wood(p,vec2(-.72,.36),vec2(-.03,.70),.10,.07,5.,1.,0.);
+wood(p,vec2(-.55,.20),vec2(-.12,.47),.05,.035,8.,0.,0.);
+wood(p,vec2(.16,.70),vec2(.045,.505),.066,.084,11.,0.,1.);
+wood(p,vec2(.47,.02),vec2(.22,.86),.088,.030,14.,0.,0.);
+wood(p,vec2(.21,.36),vec2(.235,-.12),.052,.066,17.,0.,0.);
+wood(p,vec2(-.02,.34),vec2(-.27,-.10),.044,.066,20.,0.,0.);
+wood(p,vec2(-.70,.10),vec2(.235,.505),.082,.050,23.,0.,0.);
+wood(p,vec2(.05,.20),vec2(.055,-.12),.058,.066,26.,0.,0.);
+wood(p,vec2(-.57,.16),vec2(-.40,-.12),.07,.08,29.,0.,0.);
+S.r=sqrt(clamp(S.r/1.5,0.,1.));S.g=sqrt(clamp(S.g,0.,1.));gl_FragColor=S;}`;
+const FIRE = COMMON + `uniform sampler2D tx,nt;uniform float t,pw;
+float tongue(vec2 p,float x0,float y0,float w,float H,float s){float y=(p.y-y0)/H;if(y<-.06||y>1.)return 0.;float Y=max(y,0.);
+float cx=x0+(fb(vec2(Y*1.5-t*.95,s))-.5)*.62*w*(.3+Y*3.2);float x=(p.x-cx)/w;if(abs(x)>2.4)return 0.;
+float wp=fb(vec2(x*1.3+s,Y*2.2-t*1.5));float a=fb(vec2(x*2.1+wp*1.7+s*3.,Y*1.7-t*1.9));
+float ww=.95-.42*Y+.18*sin(Y*5.-t*2.+s);float env=exp(-pow(abs(x)/ww,2.)*2.1)*smoothstep(-.06,.10,y)*pow(1.-Y,1.25);
+float str=smoothstep(.22,.80,a+.30*(1.-Y)-.10);return env*(.10+1.5*str*str);}
+void main(){vec2 p=P(),uv=gl_FragCoord.xy/res;float hz=smoothstep(.35,.6,p.y)*smoothstep(1.1,.6,p.y)*smoothstep(.5,.2,abs(p.x));
+vec2 wob=vec2(n(vec2(p.x*22.,p.y*16.-t*3.2))-.5,n(vec2(p.x*22.+9.,p.y*16.-t*3.2))-.5)*.006*hz;vec4 s=texture2D(tx,uv+wob*un/res);
+float h=s.r*s.r*1.5,g=s.g*s.g;float fl=.90+.10*sin(t*6.7)*sin(t*3.1)+.05*sin(t*13.);
+h*=.66+.72*n(vec2(p.x*7.,p.y*7.-t*.55))*(.8+.4*n(p*19.+t*.9));h*=mix(.9,1.12,clamp(pw-.3,0.,1.));
+vec3 c=pow(max(h,0.),1.75)*6.5*vec3(1.,mix(.10,.36,smoothstep(.15,1.,h)),mix(.008,.07,smoothstep(.5,1.3,h)));
+c+=g*vec3(1.,.19,.04)*2.3*fl*pw;
+float bg=1.-s.b;float H=.98*pw;
+vec4 N=texture2D(nt,uv+wob*un/res*.5);float deep=smoothstep(1.02,.66,p.y);vec3 nc=N.rgb*mix(vec3(.96),vec3(1.,.84,.60)*(.9+.1*fl),deep);c=mix(c,-log(1.-min(nc,.965))/1.15,N.a*bg);float veil=1.-.84*N.a;
+float f=1.25*tongue(p,-.05,.44,.20,H*1.08,1.)+.8*tongue(p,.10,.44,.085,H*.62,5.)+.62*tongue(p,-.21,.45,.10,H*.55,9.)+.45*tongue(p,.27,.42,.06,H*.46,13.);
+float up=clamp((p.y-.42)/.9,0.,1.);vec3 fc=mix(vec3(3.4,1.25,.20),vec3(1.7,.46,.055),smoothstep(0.,.55,up));
+c=c*(1.-.35*min(f,1.)*bg*veil)+f*fc*bg*veil;
+float low=tongue(p,-.03,.20,.10,.34*pw,21.)+.8*tongue(p,.14,.12,.05,.30*pw,25.)+.7*tongue(p,-.17,.10,.06,.30*pw,29.);c+=low*vec3(3.,1.05,.15)*.85*bg;
+c+=vec3(1.,.20,.03)*(.34*exp(-length((p-vec2(0.,.55))*vec2(1.5,1.))*3.0)+.05*exp(-length(p-vec2(0.,.5))*1.4))*fl*pw*mix(1.,.35,s.b);
+c=1.-exp(-c*1.15);c*=smoothstep(-.10,.16,p.y)*.9+.1;c+=(h1(gl_FragCoord.xy+fract(t)*91.)-.5)*.018;gl_FragColor=vec4(c,1.);}`;
+function prog(src) { const p = gl.createProgram(); for (const [k, x] of [[gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, src]]) { const o = gl.createShader(k); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, ok: gl.getProgramParameter(p, gl.LINK_STATUS), u: Object.fromEntries(['res', 'un', 't', 'pw', 'tx', 'nt'].map(k => [k, gl.getUniformLocation(p, k)])) }; }
+if (gl) { bakeP = prog(BAKE); fireP = prog(FIRE); live = bakeP.ok && fireP.ok; gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); tex = gl.createTexture(); fbo = gl.createFramebuffer(); ntex = gl.createTexture(); }
+function lay() { /* hand the painted notes to the fire */ gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ntex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pane); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); }
+function bake() { /* logs and coals don't move, so paint them once per screen size */
+  const w = cv.width, h = cv.height, un = U * w / W; gl.viewport(0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.useProgram(bakeP.p); gl.uniform2f(bakeP.u.res, w, h); gl.uniform1f(bakeP.u.un, un); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(fireP.p); gl.uniform2f(fireP.u.res, w, h); gl.uniform1f(fireP.u.un, un); gl.uniform1i(fireP.u.tx, 0); gl.uniform1i(fireP.u.nt, 1); lay();
+}
+/* ---------- sparks and burning notes ---------- */
+const fx = $('fx'), g = fx.getContext('2d'), NW = 270, NH = 206, S = 1.5; let W = 0, H = 0, U = 1, D = 1, BY = 0, sparks = [], licks = [], notes = [];
+const blob = document.createElement('canvas'); blob.width = blob.height = 64; { const b = blob.getContext('2d'), q = b.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#ffe7a6'); q.addColorStop(.3, '#ffb24ac0'); q.addColorStop(.62, '#ff6a1c40'); q.addColorStop(1, '#ff4a1000'); b.fillStyle = q; b.fillRect(0, 0, 64, 64); }
+function size() {
+  D = Math.min(devicePixelRatio || 1, 2); W = fx.clientWidth; H = fx.clientHeight; fx.width = W * D; fx.height = H * D;
+  const q = Math.min(D, 1.5, 1500 / Math.max(W, H)); cv.width = W * q; cv.height = H * q; pane.width = cv.width; pane.height = cv.height; U = Math.min(W * 1.06, H * .66); BY = H - U * .5; if (live) bake();
+}
+const spark = (n, x = W / 2, y = BY - 10, sp = 120, up = 1) => { for (let i = 0; i < n && sparks.length < 280; i++) sparks.push({ x: x + (R() - .5) * sp, y: y - R() * 30, vx: (R() - .5) * 90 * up, vy: -(70 + R() * 200) * up, r: .8 + R() * 1.900, a: 0, l: 1 + R() * 2, s: R() * 9 }); };
+
+/* Handmade paper: folded and smoothed out again, with fibres, flecks, a water stain and a torn edge. New for every note */
+let sheet = null;
+function makePaper() {
+  const z = 2, w = NW * z, h = NH * z, c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d'), im = k.createImageData(w, h), d = im.data, gr = Array.from({ length: 4096 }, R);
+  const at = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), q = (m, n) => gr[((n & 63) << 6) + (m & 63)]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
+  const folds = Array.from({ length: 15 }, (_, i) => { const a = i === 0 ? 1.57 + (R() - .5) * .05 : i === 1 ? (R() - .5) * .05 : R() * Math.PI, x = i < 2 ? NW * (.46 + R() * .08) : R() * NW, y = i < 2 ? NH * (.46 + R() * .08) : R() * NH, nx = -Math.sin(a), ny = Math.cos(a); return { nx, ny, o: x * nx + y * ny, l: (nx * .55 + ny * .83) * (R() < .5 ? -1 : 1), m: i < 2 ? 1.2 : .45 + R() * .6, s: R() * 60, all: i < 2 }; });
+  const sx = NW * (.55 + R() * .5), sy = NH * (.6 + R() * .5), sr = 48 + R() * 34;
+  for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j += 4) {
+    const X = x / z, Y = y / z, bx = (at(X / 26, Y / 26) - .5) * 9, by = (at(X / 26 + 30, Y / 26) - .5) * 9; let sh = 0;
+    for (const f of folds) { const t = (X + bx) * f.nx + (Y + by) * f.ny - f.o; if (t > 46 || t < -46) continue; const here = f.all ? 1 : Math.max(0, Math.min(1, (at(X / 55 + f.s, Y / 55) - .36) * 5)); if (!here) continue; const fall = 1 - Math.abs(t) / 46; sh += here * f.m * ((t > 0 ? 1 : -1) * Math.min(1, Math.abs(t) / 1.3) * f.l * fall * fall * 15 + Math.exp(-t * t * 1.1) * 15 - Math.exp(-(t - 1.9) * (t - 1.9)) * 17); }
+    /* rough tooth, lit from above left */
+    const tooth = (at(X / 1.7, Y / 1.7) - at(X / 1.7 + .55, Y / 1.7 + .55)) * 30 + (at(X / 4.5 + 7, Y / 3.2) - at(X / 4.5 + 7.3, Y / 3.2 + .3)) * 34 + (R() - .5) * 11, cloud = (at(X / 48 + 3, Y / 40) - .5) * 26 + (at(X / 15, Y / 15 + 8) - .5) * 13;
+    const e = Math.min(X, NW - X, Y, NH - Y), tear = 1 + at(X / 11, Y / 11 + 40) * 3 + at(X / 2.6, Y / 2.6) * 2, rim = Math.exp(-(e - tear) / 13) * 30, ring = Math.hypot(X - sx, Y - sy) - sr - (at(X / 37, Y / 37 + 20) - .5) * 26 - (at((X + Y) / 11, (Y - X) / 11 + 20) - .5) * 6, stain = (ring < 0 ? 9 : 0) + Math.exp(-ring * ring / (ring < 0 ? 40 : 3)) * 15, L = sh + tooth + cloud;
+    const pulp = e < tear + 1.6 ? 20 : 0; d[j] = 231 + L - rim * .8 - stain * .7 + pulp; d[j + 1] = 212 + L * .98 - rim * 1.15 - stain * 1.1 + pulp; d[j + 2] = 160 + L * .88 - rim * 1.35 - stain * 1.6 + pulp * 1.5; d[j + 3] = Math.max(0, Math.min(1, e - tear + .5)) * 255;
+  }
+  k.putImageData(im, 0, 0); k.globalCompositeOperation = 'source-atop'; k.scale(z, z); k.lineCap = 'round';
+  for (let i = 0; i < 230; i++) { const x = R() * NW, y = R() * NH, a = R() * 7, l = 3 + R() * 13, b = (R() - .5) * 9; k.strokeStyle = R() < .5 ? `rgba(255,248,218,${.2 + R() * .35})` : `rgba(116,82,40,${.10 + R() * .26})`; k.lineWidth = .35 + R() * .5; k.beginPath(); k.moveTo(x, y); k.quadraticCurveTo(x + Math.cos(a) * l / 2 - Math.sin(a) * b, y + Math.sin(a) * l / 2 + Math.cos(a) * b, x + Math.cos(a) * l, y + Math.sin(a) * l); k.stroke(); }
+  for (let i = 0; i < 75; i++) { k.fillStyle = `rgba(88,56,24,${.18 + R() * .4})`; k.beginPath(); k.ellipse(R() * NW, R() * NH, .3 + R() * .8, .25 + R() * .4, R() * 3, 0, 7); k.fill(); }
+  return c;
+}
+/* A note: its paper and words as pixels, and a burn map that says when each pixel catches */
+function makeNote(text) {
+  const w = NW * S, h = NH * S, c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d', { willReadFrequently: true }); k.scale(S, S);
+  k.drawImage(sheet, 0, 0, NW, NH); k.globalCompositeOperation = 'multiply'; k.globalAlpha = .93;
+  k.fillStyle = '#2b1d14'; k.shadowColor = '#2b1d1499'; k.shadowBlur = 1.5; k.font = '700 22px "Old Standard TT",Georgia,serif'; k.textBaseline = 'middle';
+  const lines = []; for (const para of text.split('\n')) { let ln = ''; for (let word of para.split(' ')) { while (k.measureText(word).width > NW - 36) { let n = word.length; while (k.measureText(word.slice(0, n)).width > NW - 36) n--; if (ln) lines.push(ln); ln = ''; lines.push(word.slice(0, n)); word = word.slice(n); } const t = ln ? ln + ' ' + word : word; if (k.measureText(t).width > NW - 36) { lines.push(ln); ln = word; } else ln = t; } lines.push(ln); }
+  lines.slice(0, 6).forEach((t, i) => k.fillText(t, 18, 32 + i * 28));
+  const src = k.getImageData(0, 0, w, h), gr = Array.from({ length: 4096 }, R), at = (x, y) => { const i = x | 0, j = y | 0, u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), q = (m, n) => gr[((n & 63) << 6) + (m & 63)]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
+  const N = w * h, map = new Float32Array(N), patch = new Float32Array(N), crink = new Float32Array(N), side = R() < .5 ? 1 : -1, s = src.data; let lo = 9, hi = -9;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+    const X = x / S, Y = y / S, u = X / NW, far = side > 0 ? u : 1 - u, v = (1 - Y / NH) * .72 + far * .34 - Math.pow(Math.abs(u * 2 - 1), 5) * .07 + at(X / 62, Y / 75) * .26 + at(X / 13 + 9, Y / 13) * .035 + at(X / 3.2, Y / 3.2 + 5) * .014;
+    map[i] = v; if (v < lo) lo = v; if (v > hi) hi = v; patch[i] = at(X / 34 + 20, Y / 60 + 3); crink[i] = at((X + Y * .5) / 7, (Y - X * .3) / 2.6 + 30) * .7 + at(X / 2, Y / 2) * .3;
+    const fib = (R() - .5) * 5; s[i * 4] += fib; s[i * 4 + 1] += fib; s[i * 4 + 2] += fib;
+  }
+  for (let i = 0; i < N; i++) map[i] = (map[i] - lo) / (hi - lo);
+  return { c, k, w, h, src, map, patch, crink, img: k.createImageData(w, h), front: [] };
+}
+/* Scorch spreads ahead of the burn, the rim turns black, and a crinkled grey strip of ash hangs on before it drops */
+function burn(n, p) {
+  const s = n.src.data, d = n.img.data, m = n.map, P = n.patch, K = n.crink, tt = n.a * .5;
+  for (let i = 0, j = 0; i < m.length; i++, j += 4) {
+    const v = m[i] - p; if (v > .42) { d[j] = s[j]; d[j + 1] = s[j + 1]; d[j + 2] = s[j + 2]; d[j + 3] = s[j + 3]; continue; }
+    const pt = P[i], ck = K[i];
+    if (v < 0) { const hang = Math.max(0, pt - .40) * .30 * (.75 + ck * .5); if (-v > hang) { d[j + 3] = 0; continue; } const e = -v / (hang + .001), q = 24 + Math.pow(ck, 2.2) * 150 * (.35 + e * .65), hot = e > .9 && pt > .55 ? 120 : 0; d[j] = q + hot; d[j + 1] = q * .94 + hot * .35; d[j + 2] = q * .9; d[j + 3] = s[j + 3]; continue; }
+    const ember = v < .006 && Math.sin(pt * 26 + tt * 5) > .45; if (ember) { d[j] = 255; d[j + 1] = 84 + ck * 90; d[j + 2] = 22; d[j + 3] = s[j + 3]; continue; }
+    const wide = .10 + pt * .30, a = Math.min(1, v / (.018 + pt * .045)), b = Math.min(1, v / wide), A = a * a * (3 - 2 * a), B = b * b * (3 - 2 * b);
+    /* paper > tan > brown > black */
+    const tr = s[j] * (.56 + .44 * B), tg = s[j + 1] * (.40 + .60 * B), tb = s[j + 2] * (.27 + .73 * B); d[j] = 26 + ck * 16 + (tr - 30) * A; d[j + 1] = 16 + ck * 13 + (tg - 20) * A; d[j + 2] = 12 + ck * 12 + (tb - 16) * A; d[j + 3] = s[j + 3];
+  }
+  n.k.putImageData(n.img, 0, 0); n.front.length = 0;
+  for (const u of [.015, .2, .42, .62, .82, .985]) { const x = Math.min(n.w - 1, u * n.w | 0); let y = n.h - 1; while (y >= 0 && m[y * n.w + x] < p) y--; n.front.push(y < 0 ? null : [x / S - NW / 2, y / S - NH / 2]); }
+}
+const FLY = 1.05, BURN = 7;
+function drawNote(n, dt) {
+  n.a += dt; const ty = H - U * .595, f = Math.min(1, n.a / FLY), e = f * f * (3 - 2 * f), b = Math.max(0, (n.a - FLY) / BURN), sc = 1 - e * (1 - n.to);
+  const x = n.x + (n.tx - n.x) * e, y = n.y + (ty - n.y) * e - Math.sin(f * Math.PI) * 46 + b * b * U * .10, rot = -.026 + n.r * e + Math.sin(n.a * 2.2) * .035 * e;
+  if (f === 1 && !n.hit) { n.hit = true; power = calm ? 1.08 : 1.28; spark(calm ? 16 : 50, n.tx, BY - 20, 150, 1.300); }
+  if (b > 0) burn(n, b * 1.06);
+  L.save(); L.translate(x, y); L.rotate(rot); L.scale(sc, sc * (1 - b * .12)); L.drawImage(n.c, -NW / 2, -NH / 2, NW, NH); L.restore();
+  n.front.forEach((q, i) => { if (!q) return; /* tall, soft flames standing on the burning rim */
+    const end = i === 0 || i === 5, live = Math.max(0, Math.min(1, n.a * 1.4 - 1.2)) * Math.max(0, end ? .75 + Math.sin(n.a * 1.7 + i) * .35 : Math.sin(n.a * 1.3 + i * 2.1) * 1.1 - .1); if (live < .05) return;
+    const px = q[0] * sc, py = q[1] * sc, X = x + px * Math.cos(rot) - py * Math.sin(rot), Y = y + px * Math.sin(rot) + py * Math.cos(rot), tall = (end ? 105 : 70) * live * (1 + Math.sin(n.a * 9 + i * 3) * .07), fat = (end ? 14 : 11) * (.6 + live * .4);
+    for (let j = 0; j < 20; j++) { const t = j / 19, w = fat * Math.pow(1 - t, .8) * (.55 + Math.min(1, t * 5) * .45) + 1; licks.push([X + Math.sin(t * 3.4 - n.a * 5 + i * 2) * 9 * t, Y + 3 - t * tall, w, .42 * (1 - t * .6) * Math.min(1, live * 2)]); }
+    if (R() < dt * 5 * live) spark(1, X, Y, 4, .7); });
+  return b < 1;
+}
+let last = 0, T = 4;
+function frame(now) {
+  requestAnimationFrame(frame);
+  $('app').classList.toggle('busy', !note.hidden || notes.length > 0);
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; T += dt; if (notes.some(n => n.hit)) power = Math.max(power, 1.04); power += (base - power) * dt * .9;
+
+  if (notes.length || dirty) {
+    const q = pane.width / W; L.setTransform(1, 0, 0, 1, 0, 0); L.clearRect(0, 0, pane.width, pane.height); L.setTransform(q, 0, 0, q, 0, 0); dirty = notes.length > 0; notes = notes.filter(n => drawNote(n, dt));
+    L.globalCompositeOperation = 'lighter'; for (const [lx, ly, w, al] of licks) { L.globalAlpha = al; L.drawImage(blob, lx - w, ly - w * 2, w * 2, w * 4); } licks.length = 0; L.globalAlpha = 1; L.globalCompositeOperation = 'source-over'; if (live) lay();
+  }
+  if (live) { gl.uniform1f(fireP.u.t, T); gl.uniform1f(fireP.u.pw, power * (1 + (Math.sin(T * 2.3) + Math.sin(T * 3.7 + 1) * .7) * (calm ? .02 : .045))); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+  if (!live) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const k = (T * .7 + i / 26) % 1, r = (1 - k) * 70 * power + 2; g.drawImage(blob, W / 2 + Math.sin(i * 5 + T) * 60 * (1 - k) - r, BY - k * 280 * power - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over'; }
+  if (!live && dirty) g.drawImage(pane, 0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; g.lineCap = 'round'; if (R() < dt * (calm ? 8 : 26) * power) spark(1);
+  sparks = sparks.filter(s => (s.a += dt) < s.l);
+  for (const s of sparks) { s.x += (s.vx + Math.sin(T * 3 + s.s) * 26) * dt; s.y += s.vy * dt; s.vy *= 1 - .3 * dt; g.globalAlpha = 1 - s.a / s.l; const vx = s.vx + Math.sin(T * 3 + s.s) * 26; g.strokeStyle = s.a < s.l * .4 ? '#ffb765' : '#e8561c'; g.lineWidth = s.r * .9; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - vx * .07, s.y - s.vy * .07); g.stroke(); }
+  g.globalAlpha = 1;
+}
+/* ---------- sound ---------- */
+/* fire.wav is the fire's crackle and nothing else: no wind, no rumble. If the file won't play, tick() makes crackles in the browser */
+/* fire-start.wav swells up from silence over 16 seconds, then hands over to the loop. The swell is in the file because iPhones ignore volume set by a page */
+const track = new Audio('fire-start.wav'); track.preload = 'auto'; const url = { start: 'fire-start.wav', loop: 'fire.wav', burn: 'burn.wav' };
+/* Starts on the tap, since phones only allow sound then; the file waits a second while the note falls */
+let burns = []; function crackle() { if (!on()) return; const a = new Audio(url.burn); a.onended = () => burns = burns.filter(x => x !== a); burns.push(a); a.play().catch(() => {}); }
+const hush = () => { burns.forEach(a => a.pause()); burns = []; };
+for (const k in url) fetch(url[k]).then(q => q.ok ? q.blob() : Promise.reject()).then(b => url[k] = URL.createObjectURL(b)).catch(() => {});
+track.onended = () => { track.src = url.loop; track.loop = true; if (on()) track.play().catch(() => {}); };
+const swell = () => { track.loop = false; track.src = url.start; return track.play(); };
+let recorded = false, synth = false;
+let ac = null, out = null, roar = null, white = null, chosen = false, next = 0, nextPop = 0;
+const on = () => $('snd').getAttribute('aria-pressed') === 'true', burning = () => notes.some(n => n.hit);
+function bed(sec, make) { /* noise that loops with no seam */
+  const sr = ac.sampleRate, n = sr * sec | 0, x = sr * .5 | 0, b = ac.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) { const t = new Float32Array(n + x), f = make(); for (let i = 0; i < n + x; i++) t[i] = f(); const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = i < x ? t[i] * Math.sqrt(i / x) + t[n + i] * Math.sqrt(1 - i / x) : t[i]; }
+  return b;
+}
+function grain(t, len, freq, q, vol, pan, type = 'bandpass') {
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = white; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .0008); v.gain.exponentialRampToValueAtTime(.0005, t + len); let e = s.connect(f).connect(v);
+  if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; e = e.connect(p); } e.connect(out); s.start(t, R() * 3, len + .02);
+}
+function snap(t, v) { /* a pocket of sap bursting: sharp crack, woody knock, then a scatter of bits */
+  const p = (R() - .5) * 1.2; grain(t, .018, 3200 + R() * 1800, .8, v, p); grain(t, .09, 420 + R() * 380, 2.5, v * 1.5, p); grain(t, .16, 130, .9, v, p, 'lowpass');
+  for (let i = 0, n = 3 + R() * 7; i < n; i++) grain(t + .03 + R() * R() * .45, .006 + R() * .014, 1800 + R() * 4500, 1.5, v * (.12 + R() * .3), p + (R() - .5) * .5);
+}
+function tick() { /* keeps crackles queued just ahead */
+  if (!ac || !on() || ac.state !== 'running') return; const t = ac.currentTime, hot = burning(); if (!synth) return; roar.gain.setTargetAtTime(.75 + Math.min(.6, Math.max(0, power - .85) * 1.3), t, .3);
+  if (next < t) next = t + .02; if (nextPop < t - 1) nextPop = t + .8 + R() * 2;
+  while (next < t + .3) { const run = R() < .3 ? 3 + R() * 7 | 0 : 1, p = (R() - .5) * 1.4; let u = next; for (let i = 0; i < run; i++) { grain(u, .004 + R() * .018, 900 + R() * R() * 6000, .7 + R() * 1.5, .08 + R() * R() * .5, p); u += .008 + R() * .05; } next = u - Math.log(1 - R()) * (hot ? .06 : .17); }
+  if (nextPop < t + .3) { snap(nextPop, .8 + R() * .7); nextPop += 1.5 + R() * 5; }
+}
+function standIn() { synth = true; } /* tick() then makes the crackle by itself */
+function sound(go) {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  if (go) swell().then(() => { recorded = true; if (!on()) track.pause(); }).catch(() => { if (on()) standIn(); }); else { track.pause(); hush(); }
+  chosen = true; $('snd').setAttribute('aria-pressed', go); $('snd').lastElementChild.textContent = go ? 'Sound on' : 'Sound off';
+  if (go && !ac) try {
+    ac = new (window.AudioContext || webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .15; out.connect(lim).connect(ac.destination);
+    roar = ac.createGain(); roar.gain.value = .8; roar.connect(out);
+    white = bed(5, () => () => R() * 2 - 1);
+    setInterval(tick, 100);
+  } catch { ac = null; return; }
+  if (ac) { if (go) ac.resume(); out.gain.setTargetAtTime(go ? .9 : 0, ac.currentTime, go ? 5 : .12); }
+}
+$('snd').onclick = () => sound(!on());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { track.pause(); hush(); ac?.suspend(); } else if (on()) { if (recorded) track.play().catch(() => {}); ac?.resume(); } });
+/* ---------- tap to write, tap to toss ---------- */
+const note = $('note'), say = t => $('say').textContent = t;
+function open() { sheet = makePaper(); note.style.backgroundImage = `url(${sheet.toDataURL()})`; $('app').style.height = $('app').offsetHeight + 'px'; note.value = ''; note.hidden = false; note.focus({ preventScroll: true }); say('Tap the fire to toss it in'); }
+function toss() {
+  const t = note.value.trim(), r = note.getBoundingClientRect(), a = $('app').getBoundingClientRect(); note.value = ''; note.blur(); note.hidden = true; $('app').style.height = ''; scrollTo(0, 0);
+  if (!t) return say('Tap the fire to add a note'); say('Tap the fire to add another');
+  crackle(); const n = makeNote(t); notes.push(Object.assign(n, { a: 0, x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top, tx: W / 2 - U * .115 + (R() - .5) * 20, r: -.05 - R() * .16, to: U * .47 / NW, hit: false }));
+}
+$('tap').onclick = () => { if (!chosen) sound(true); else if (on()) { ac?.resume(); if (recorded && track.paused) track.play().catch(() => {}); } note.hidden ? open() : toss(); };
+note.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); toss(); $('tap').focus({ preventScroll: true }); } if (e.key === 'Escape') { note.value = ''; toss(); } };
+const ro = new ResizeObserver(size); ro.observe($('app')); size(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
