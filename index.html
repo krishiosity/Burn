@@ -217,7 +217,7 @@ function frame(now) {
 }
 /* ---------- sound ---------- */
 /* fire.wav is the fire's crackle and nothing else: no wind, no rumble. If the file won't play, tick() makes crackles in the browser */
-/* fire-start.wav swells up from silence over 16 seconds, then hands over to the loop. The swell is in the file because iPhones ignore volume set by a page */
+/* fire-start.wav swells up from silence over 24 seconds, then hands over to the loop. The swell is in the file because iPhones ignore volume set by a page */
 const track = new Audio('fire-start.wav'); track.preload = 'auto'; const url = { start: 'fire-start.wav', loop: 'fire.wav', burn: 'burn.wav' };
 /* Starts on the tap, since phones only allow sound then; the file waits a second while the note falls */
 let burns = []; function crackle() { if (!on()) return; const a = new Audio(url.burn); a.onended = () => burns = burns.filter(x => x !== a); burns.push(a); a.play().catch(() => {}); }
