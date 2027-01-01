@@ -12,11 +12,13 @@ A campfire at night. Tap the fire, write what you're leaving behind, then tap ag
 
 ## Bring into 2027 (`board/index.html`)
 
-A cork bulletin board. Pin what you want to carry into the new year as a torn note, postcard, photo print, flower print or lilac note. Tap a post to edit it or take it down.
+A cork vision board with gold glitter letters, paper flowers and tiny lights. Pin what you want to carry into the new year as a watercolor note, a wrinkled note or a captioned polaroid, or add your own photo. Tap a post to edit it or take it down.
+
+Bach's Prelude in C major plays softly while you write, and each post lands with a pin sound.
 
 ## Nothing is saved
 
-Neither page stores or sends what people write. Burned notes are gone, and the board clears when the page closes, so take a screenshot to keep it.
+Neither page stores or sends what people write or the photos they add. Burned notes are gone, and the board clears when the page closes, so take a screenshot to keep it.
 
 ## Run it
 
@@ -37,6 +39,8 @@ Then open `http://localhost:8000` for the fire, or `http://localhost:8000/board/
 | `fire.wav` | The crackle that loops after that |
 | `burn.wav` | A note burning |
 | `backup.mp4`, `backup.jpg` | A recording of the fire, shown if a device can't draw it live |
-| `board/index.html` | The bulletin board |
+| `board/index.html` | The vision board |
+| `board/prelude.mp3` | The Bach prelude, played by code for this page |
+| `board/pin.wav` | A pin going into cork |
 
 Made by Krishna Parekh ([@krishiosity](https://github.com/krishiosity)).
