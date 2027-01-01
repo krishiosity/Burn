@@ -12,7 +12,7 @@ A campfire at night. Tap the fire, write what you're leaving behind, then tap ag
 
 ## Bring into 2027 (`board/index.html`)
 
-A golden cork vision board with a border of colorful reclaimed wood planks. Write what you want to carry into the new year on a word card, botanical print, wrinkled paper or a cut-out shape (flower bouquet, book, heart, star, suitcase, house), choose a picture, or add your own photo. The big note shrinks as it flies to the board and gets pinned. Tap a post to edit it or take it down.
+A golden cork vision board with a border of colorful reclaimed wood planks. Write what you want to carry into the new year on a word card, botanical print, wrinkled paper or a cut-out shape (flower bouquet, book, heart, star, suitcase, house), choose a picture, or add your own photo. The big note shrinks as it flies to the board and gets pinned. There's also a lined sticky note, things to write on like a typewriter, open book and mug, and stickers to decorate with. Hold a post to move it, and let them overlap. Tap a post to edit it or take it down.
 
 Bach's Prelude in C major plays softly while you write, and each post lands with a pin sound.
 
